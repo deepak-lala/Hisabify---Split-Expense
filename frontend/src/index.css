@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #0B1020;
+  --color-navy-900: #11182E;
+  --color-navy-800: #1A2444;
+  --color-navy-700: #253159;
+
+  --color-violet-700: #5B21B6;
+  --color-violet-600: #6D28D9;
+  --color-violet-500: #7C3AED;
+  --color-violet-400: #8B5CF6;
+  --color-violet-300: #A78BFA;
+  --color-violet-100: #EDE9FE;
+  --color-violet-50: #F5F3FF;
+
+  --color-canvas: #F5F6FB;
+  --color-surface: #FFFFFF;
+  --color-emerald-500: #10B981;
+  --color-rose-500: #EF4444;
+  --color-amber-500: #F59E0B;
+
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #F5F6FB;
+    color: #0B1020;
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Fintech surface & card system */
+.hs-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(11, 16, 32, 0.04), 0 6px 20px -12px rgba(11, 16, 32, 0.08);
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.hs-card-hover:hover {
+  border-color: rgba(124, 58, 237, 0.25);
+  box-shadow: 0 8px 28px -12px rgba(109, 40, 217, 0.16), 0 2px 6px rgba(11, 16, 32, 0.04);
+  transform: translateY(-2px);
+}
+
+.hs-sidebar {
+  background: linear-gradient(180deg, #0B1020 0%, #101730 55%, #16183A 100%);
+}
+
+.hs-hero-banner {
+  background: linear-gradient(125deg, #0B1020 0%, #1E1B4B 52%, #5B21B6 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.hs-hero-banner::after {
+  content: "";
+  position: absolute;
+  inset: -40% -10% auto auto;
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.28) 0%, transparent 68%);
+  pointer-events: none;
+}
+
+.hs-btn-primary {
+  background: linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px -4px rgba(109, 40, 217, 0.55);
+  transition: all 0.2s ease;
+}
+
+.hs-btn-primary:hover {
+  background: linear-gradient(135deg, #5B21B6 0%, #6D28D9 100%);
+  box-shadow: 0 8px 20px -6px rgba(109, 40, 217, 0.65);
+  transform: translateY(-1px);
+}
+
+.hs-btn-primary:active {
+  transform: translateY(0);
+}
+
+.hs-btn-secondary {
+  background: #FFFFFF;
+  color: #0B1020;
+  border: 1px solid #E2E8F0;
+  transition: all 0.2s ease;
+}
+
+.hs-btn-secondary:hover {
+  background: #F5F3FF;
+  border-color: #C4B5FD;
+  color: #5B21B6;
+}
+
+.hs-input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #0B1020;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hs-input:focus {
+  outline: none;
+  border-color: #7C3AED;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}

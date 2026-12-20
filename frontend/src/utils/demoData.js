@@ -1,0 +1,222 @@
+/**
+ * Realistic Indian fintech demo dataset for first-time experience.
+ * Every demo entity is explicitly tagged with isDemo: true so users
+ * can distinguish demo records from real expenses and clear them in 1 click.
+ */
+export const PALETTE = [
+  "#6D28D9",
+  "#4F46E5",
+  "#0EA5E9",
+  "#10B981",
+  "#F59E0B",
+  "#EC4899",
+  "#8B5CF6",
+  "#14B8A6",
+  "#F43F5E",
+];
+
+function daysAgoISO(days) {
+  return new Date(Date.now() - days * 86400000).toISOString();
+}
+
+export function createDemoRecords(primaryUserId = "u_you") {
+  const participants = [
+    { _id: "u_aarav", name: "Aarav Mehta", color: "#4F46E5", isPrimary: false, isDemo: true },
+    { _id: "u_priya", name: "Priya Sharma", color: "#EC4899", isPrimary: false, isDemo: true },
+    { _id: "u_rohan", name: "Rohan Verma", color: "#10B981", isPrimary: false, isDemo: true },
+    { _id: "u_ananya", name: "Ananya Nair", color: "#F59E0B", isPrimary: false, isDemo: true },
+  ];
+
+  const groups = [
+    {
+      _id: "g_goa",
+      name: "Goa Weekend Trip",
+      description: "Villa stay, scooters, beaches & seafood dinners",
+      icon: "plane",
+      currency: "INR",
+      members: [primaryUserId, "u_aarav", "u_priya", "u_rohan"],
+      isDemo: true,
+      createdAt: daysAgoISO(14),
+    },
+    {
+      _id: "g_flat",
+      name: "Flat 402 Roommates",
+      description: "Monthly rent, groceries, WiFi & electricity",
+      icon: "home",
+      currency: "INR",
+      members: [primaryUserId, "u_aarav", "u_ananya"],
+      isDemo: true,
+      createdAt: daysAgoISO(50),
+    },
+    {
+      _id: "g_club",
+      name: "Sunday Dinner Club",
+      description: "Cafés, movies & weekend celebrations",
+      icon: "utensils",
+      currency: "INR",
+      members: [primaryUserId, "u_priya", "u_rohan", "u_ananya"],
+      isDemo: true,
+      createdAt: daysAgoISO(95),
+    },
+  ];
+
+  const expenses = [
+    {
+      _id: "e_1",
+      group: "g_goa",
+      description: "Villa booking at Anjuna Beach",
+      amount: 16000,
+      paidBy: primaryUserId,
+      category: "Travel",
+      splitType: "EQUAL",
+      splitAmong: [primaryUserId, "u_aarav", "u_priya", "u_rohan"],
+      date: daysAgoISO(12),
+      createdAt: daysAgoISO(12),
+      notes: "2 nights stay with pool access",
+      isDemo: true,
+    },
+    {
+      _id: "e_2",
+      group: "g_goa",
+      description: "Beach shack seafood dinner",
+      amount: 4200,
+      paidBy: "u_aarav",
+      category: "Food",
+      splitType: "EQUAL",
+      splitAmong: [primaryUserId, "u_aarav", "u_priya", "u_rohan"],
+      date: daysAgoISO(10),
+      createdAt: daysAgoISO(10),
+      notes: "Dinner at Britto's",
+      isDemo: true,
+    },
+    {
+      _id: "e_3",
+      group: "g_goa",
+      description: "Scooter rentals (3 days)",
+      amount: 2400,
+      paidBy: "u_priya",
+      category: "Travel",
+      splitType: "PERCENTAGE",
+      splitDetails: [
+        { user: primaryUserId, percentage: 25 },
+        { user: "u_aarav", percentage: 25 },
+        { user: "u_priya", percentage: 25 },
+        { user: "u_rohan", percentage: 25 },
+      ],
+      date: daysAgoISO(9),
+      createdAt: daysAgoISO(9),
+      notes: "Includes fuel deposit",
+      isDemo: true,
+    },
+    {
+      _id: "e_4",
+      group: "g_flat",
+      description: "Monthly apartment rent",
+      amount: 36000,
+      paidBy: primaryUserId,
+      category: "Rent",
+      splitType: "EXACT",
+      splitDetails: [
+        { user: primaryUserId, amount: 14000 },
+        { user: "u_aarav", amount: 11000 },
+        { user: "u_ananya", amount: 11000 },
+      ],
+      date: daysAgoISO(24),
+      createdAt: daysAgoISO(24),
+      notes: "Master bedroom pays ₹14k",
+      isDemo: true,
+    },
+    {
+      _id: "e_5",
+      group: "g_flat",
+      description: "BigBasket monthly groceries",
+      amount: 4850,
+      paidBy: "u_ananya",
+      category: "Groceries",
+      splitType: "EQUAL",
+      splitAmong: [primaryUserId, "u_aarav", "u_ananya"],
+      date: daysAgoISO(15),
+      createdAt: daysAgoISO(15),
+      notes: "Pantry staples, veggies & milk",
+      isDemo: true,
+    },
+    {
+      _id: "e_6",
+      group: "g_flat",
+      description: "Electricity & fiber broadband",
+      amount: 3150,
+      paidBy: "u_aarav",
+      category: "Others",
+      splitType: "EQUAL",
+      splitAmong: [primaryUserId, "u_aarav", "u_ananya"],
+      date: daysAgoISO(46),
+      createdAt: daysAgoISO(46),
+      notes: "BESCOM + JioFiber",
+      isDemo: true,
+    },
+    {
+      _id: "e_7",
+      group: "g_club",
+      description: "Bandra rooftop brunch",
+      amount: 3200,
+      paidBy: "u_rohan",
+      category: "Food",
+      splitType: "SHARES",
+      splitDetails: [
+        { user: primaryUserId, shares: 1 },
+        { user: "u_priya", shares: 1 },
+        { user: "u_rohan", shares: 1 },
+        { user: "u_ananya", shares: 1 },
+      ],
+      date: daysAgoISO(4),
+      createdAt: daysAgoISO(4),
+      notes: "Coffee & sourdough platters",
+      isDemo: true,
+    },
+    {
+      _id: "e_8",
+      group: "g_club",
+      description: "IMAX movie tickets & popcorn",
+      amount: 2200,
+      paidBy: primaryUserId,
+      category: "Entertainment",
+      splitType: "EQUAL",
+      splitAmong: [primaryUserId, "u_priya", "u_rohan", "u_ananya"],
+      date: daysAgoISO(62),
+      createdAt: daysAgoISO(62),
+      notes: "Saturday evening show",
+      isDemo: true,
+    },
+    {
+      _id: "e_9",
+      group: "g_club",
+      description: "Group birthday gift",
+      amount: 2800,
+      paidBy: "u_priya",
+      category: "Shopping",
+      splitType: "EQUAL",
+      splitAmong: [primaryUserId, "u_priya", "u_rohan", "u_ananya"],
+      date: daysAgoISO(92),
+      createdAt: daysAgoISO(92),
+      notes: "Sneakers voucher for Kabir",
+      isDemo: true,
+    },
+  ];
+
+  const settlements = [
+    {
+      _id: "s_1",
+      group: "g_goa",
+      from: "u_rohan",
+      to: primaryUserId,
+      amount: 3000,
+      method: "UPI",
+      note: "Partial settlement via UPI",
+      date: daysAgoISO(5),
+      createdAt: daysAgoISO(5),
+      isDemo: true,
+    },
+  ];
+
+  return { participants, groups, expenses, settlements };
+}
