@@ -6,7 +6,7 @@
  *   persists all data transparently in localStorage using the exact same schemas
  *   and exact integer-cent math engine.
  */
-import api from "./api";
+import api, { CONFIGURED_API_URL } from "./api";
 import {
   CANONICAL_CATEGORIES,
   normalizeCategory,
@@ -21,6 +21,25 @@ import { createDemoRecords, PALETTE } from "./demoData";
 
 const STORAGE_KEY = "hisabify_workspace_v2";
 const DEMO_DISMISSED_KEY = "hisabify_demo_initialized_v2";
+
+// In-memory fallback in case localStorage is unavailable or blocked (e.g., strict privacy settings)
+let memoryFallbackDB = null;
+
+function safeGetItem(key) {
+  try {
+    return typeof localStorage !== "undefined" ? localStorage.getItem(key) : null;
+  } catch {
+    return null;
+  }
+}
+
+function safeSetItem(key, value) {
+  try {
+    if (typeof localStorage !== "undefined") localStorage.setItem(key, value);
+  } catch {
+    // Fallback to in-memory store when storage is restricted
+  }
+}
 
 function uid(prefix = "id") {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
@@ -40,17 +59,24 @@ function getDefaultPrimary() {
 
 function readLocalDB() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = safeGetItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.primaryUser) return parsed;
+      if (parsed && parsed.primaryUser) {
+        memoryFallbackDB = parsed;
+        return parsed;
+      }
     }
   } catch {
     // ignore corrupt storage
   }
 
+  if (memoryFallbackDB && memoryFallbackDB.primaryUser) {
+    return memoryFallbackDB;
+  }
+
   const primary = getDefaultPrimary();
-  const initialized = localStorage.getItem(DEMO_DISMISSED_KEY);
+  const initialized = safeGetItem(DEMO_DISMISSED_KEY);
   if (!initialized) {
     const demo = createDemoRecords(primary._id);
     const db = {
@@ -60,8 +86,9 @@ function readLocalDB() {
       expenses: demo.expenses,
       settlements: demo.settlements,
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    localStorage.setItem(DEMO_DISMISSED_KEY, "1");
+    memoryFallbackDB = db;
+    safeSetItem(STORAGE_KEY, JSON.stringify(db));
+    safeSetItem(DEMO_DISMISSED_KEY, "1");
     return db;
   }
 
@@ -72,12 +99,14 @@ function readLocalDB() {
     expenses: [],
     settlements: [],
   };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(emptyDB));
+  memoryFallbackDB = emptyDB;
+  safeSetItem(STORAGE_KEY, JSON.stringify(emptyDB));
   return emptyDB;
 }
 
 function writeLocalDB(db) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  memoryFallbackDB = db;
+  safeSetItem(STORAGE_KEY, JSON.stringify(db));
 }
 
 function buildLocalWorkspace() {
@@ -193,7 +222,7 @@ function buildLocalWorkspace() {
     }
   });
   const monthly = monthOrder.map((k) => ({
-    key,
+    key: k,
     label: monthlyMap[k].label,
     total: fromCents(monthlyMap[k].totalCents),
     count: monthlyMap[k].count,
@@ -272,17 +301,28 @@ function buildLocalGroupSummary(groupId) {
 }
 
 let mode = "local"; // "api" | "local"
+let backendIssue = null; // non-null if VITE_API_URL was set but unreachable or DB disconnected
 
 export async function detectBackendMode() {
-  if (!import.meta.env.VITE_API_URL) {
+  if (!CONFIGURED_API_URL) {
     mode = "local";
+    backendIssue = null;
     return mode;
   }
   try {
-    const { data } = await api.get("/health", { timeout: 2200 });
-    mode = data && data.db === "connected" ? "api" : "local";
-  } catch {
+    const { data } = await api.get("/health", { timeout: 6000 });
+    if (data && data.db === "connected") {
+      mode = "api";
+      backendIssue = null;
+    } else {
+      mode = "local";
+      backendIssue = `Backend reachable, but MongoDB status is "${data?.db || "disconnected"}". Using local browser storage until DB connects.`;
+      console.warn("[Hisabify]", backendIssue);
+    }
+  } catch (err) {
     mode = "local";
+    backendIssue = `Could not reach backend API (${CONFIGURED_API_URL}). Using local browser storage.`;
+    console.warn("[Hisabify]", backendIssue, err?.message);
   }
   return mode;
 }
@@ -291,17 +331,26 @@ export function getMode() {
   return mode;
 }
 
+export function getBackendIssue() {
+  return backendIssue;
+}
+
 export const dataService = {
   async loadWorkspace() {
     if (mode === "api") {
       try {
         const { data } = await api.get("/workspace");
-        return { ...data, mode: "api" };
-      } catch {
+        backendIssue = null;
+        return { ...data, mode: "api", backendIssue: null };
+      } catch (err) {
         mode = "local";
+        backendIssue =
+          err?.response?.data?.message ||
+          "Backend request failed. Falling back to local browser storage.";
+        console.warn("[Hisabify] /workspace failed:", backendIssue);
       }
     }
-    return { ...buildLocalWorkspace(), mode: "local" };
+    return { ...buildLocalWorkspace(), mode: "local", backendIssue };
   },
 
   async updateProfile(payload) {

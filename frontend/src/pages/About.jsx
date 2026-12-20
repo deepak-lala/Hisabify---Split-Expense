@@ -92,7 +92,7 @@ export default function About() {
       <section className="hs-card p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
         <div className="space-y-1.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-600">Creator &amp; Engineering</p>
-          <h2 className="font-display text-xl font-bold text-navy-950">Designed &amp; Developed by Deepak Gupta</h2>
+          <h2 className="font-display text-xl font-bold text-navy-950">Developed by Deepak Gupta</h2>
           <p className="text-sm text-slate-500 max-w-xl leading-relaxed">
             Hisabify makes shared expenses simple, transparent and stress-free. Manage groups, split bills and settle balances effortlessly.
           </p>

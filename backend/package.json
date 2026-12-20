@@ -3,6 +3,9 @@
   "version": "2.0.0",
   "description": "Hisabify — Smart Expense-Sharing API (Split Smart. Stay Sorted.)",
   "author": "Deepak Gupta",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "main": "server.js",
   "type": "commonjs",
   "scripts": {

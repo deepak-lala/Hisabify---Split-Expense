@@ -34,7 +34,7 @@ const NAV_ITEMS = [
 ];
 
 export default function AppLayout({ children }) {
-  const { workspace, mode, refresh, notify, openAddExpense, openCreateGroup } = useHisabify();
+  const { workspace, mode, backendIssue, retryConnection, refresh, notify, openAddExpense, openCreateGroup } = useHisabify();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
@@ -146,7 +146,7 @@ export default function AppLayout({ children }) {
         </div>
 
         <p className="text-[10px] text-center text-slate-400/80 leading-relaxed">
-          Designed &amp; Developed by <span className="text-slate-200 font-medium">Deepak Gupta</span>
+          Developed by <span className="text-slate-200 font-medium">Deepak Gupta</span>
         </p>
       </div>
     </div>
@@ -262,6 +262,19 @@ export default function AppLayout({ children }) {
           </div>
         </header>
 
+        {/* Notice when VITE_API_URL is configured but unreachable/DB disconnected */}
+        {backendIssue && (
+          <div className="bg-amber-50 border-b border-amber-200 px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+            <span>{backendIssue}</span>
+            <button
+              onClick={retryConnection}
+              className="font-semibold underline underline-offset-2 hover:text-navy-950 shrink-0"
+            >
+              Retry Connection
+            </button>
+          </div>
+        )}
+
         {/* Optional subtle Demo Data Banner */}
         {hasDemo && (
           <div className="bg-violet-50/90 border-b border-violet-200/70 px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -303,7 +316,7 @@ export default function AppLayout({ children }) {
                 <Link to="/about" className="hover:text-violet-600 transition">About</Link>
               </div>
               <p className="text-[11px] text-slate-400 mt-1">
-                Designed &amp; Developed by <span className="font-semibold text-slate-600">Deepak Gupta</span> · © {new Date().getFullYear()} Hisabify
+                Developed by <span className="font-semibold text-slate-600">Deepak Gupta</span> · © {new Date().getFullYear()} Hisabify
               </p>
             </div>
           </div>

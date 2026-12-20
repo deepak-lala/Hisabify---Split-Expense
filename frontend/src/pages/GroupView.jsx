@@ -48,8 +48,15 @@ export default function GroupView() {
   }, [id]);
 
   useEffect(() => {
+    setSearch("");
+    setCatFilter("ALL");
+    setLoading(true);
     load();
-  }, [load, workspace]);
+  }, [id, load]);
+
+  useEffect(() => {
+    if (workspace) load();
+  }, [workspace, load]);
 
   if (loading) {
     return <div className="h-96 rounded-2xl bg-slate-200/70 animate-pulse" />;

@@ -24,10 +24,10 @@ import {
 } from "../components/Icons";
 
 export default function Dashboard() {
-  const { workspace, loading, refresh, notify, openAddExpense, openCreateGroup, openSettleModal } =
+  const { workspace, loading, error, refresh, notify, openAddExpense, openCreateGroup, openSettleModal } =
     useHisabify();
 
-  if (loading || !workspace) {
+  if (loading) {
     return (
       <div className="space-y-6 animate-pulse">
         <div className="h-40 rounded-2xl bg-slate-200/70" />
@@ -41,6 +41,24 @@ export default function Dashboard() {
           <div className="h-72 rounded-2xl bg-slate-200/70" />
         </div>
       </div>
+    );
+  }
+
+  if (error || !workspace) {
+    return (
+      <EmptyState
+        icon={<IconWallet size={26} />}
+        title="Could not load workspace"
+        description={error || "Something went wrong while loading your Hisabify workspace. Please try again."}
+        primaryAction={
+          <button
+            onClick={refresh}
+            className="hs-btn-primary px-5 py-2.5 rounded-xl text-sm font-semibold"
+          >
+            Retry Loading
+          </button>
+        }
+      />
     );
   }
 

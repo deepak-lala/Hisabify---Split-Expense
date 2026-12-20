@@ -117,7 +117,7 @@ router.get("/workspace", async (req, res) => {
       }
     });
     const monthly = monthOrder.map((k) => ({
-      key,
+      key: k,
       label: monthlyMap[k].label,
       total: fromCents(monthlyMap[k].totalCents),
       count: monthlyMap[k].count,

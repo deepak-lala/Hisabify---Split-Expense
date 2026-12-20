@@ -1,15 +1,18 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { dataService, detectBackendMode } from "../utils/dataService";
+import socket from "../utils/socket";
 
 const HisabifyContext = createContext(null);
 
 export function HisabifyProvider({ children }) {
   const [workspace, setWorkspace] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [mode, setMode] = useState("local");
+  const [backendIssue, setBackendIssue] = useState(null);
   const [toasts, setToasts] = useState([]);
 
-  // Global modal controllers (accessible from sidebar, topbar, dashboard, any page)
+  // Global modal controllers
   const [expenseModal, setExpenseModal] = useState({ open: false, groupId: null, expense: null });
   const [groupModalOpen, setGroupModalOpen] = useState(false);
   const [settleModal, setSettleModal] = useState({ open: false, preset: null });
@@ -19,7 +22,7 @@ export function HisabifyProvider({ children }) {
     setToasts((prev) => [...prev, { id, title, message, tone }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 4200);
+    }, 4500);
   }, []);
 
   const dismissToast = useCallback((id) => {
@@ -28,11 +31,15 @@ export function HisabifyProvider({ children }) {
 
   const refresh = useCallback(async () => {
     try {
+      setError(null);
       const data = await dataService.loadWorkspace();
       setWorkspace(data);
       setMode(data.mode || "local");
+      setBackendIssue(data.backendIssue || null);
     } catch (err) {
-      notify("Could not load workspace", err.message, "error");
+      const msg = err?.response?.data?.message || err?.message || "Unexpected error while loading workspace";
+      setError(msg);
+      notify("Could not load workspace", msg, "error");
     } finally {
       setLoading(false);
     }
@@ -41,15 +48,55 @@ export function HisabifyProvider({ children }) {
   useEffect(() => {
     let mounted = true;
     (async () => {
-      const detected = await detectBackendMode();
-      if (!mounted) return;
-      setMode(detected);
-      await refresh();
+      try {
+        const detected = await detectBackendMode();
+        if (!mounted) return;
+        setMode(detected);
+        await refresh();
+      } catch (err) {
+        if (!mounted) return;
+        const msg = err?.message || "Failed to initialize workspace";
+        setError(msg);
+        setLoading(false);
+        notify("Could not load workspace", msg, "error");
+      }
     })();
     return () => {
       mounted = false;
     };
-  }, [refresh]);
+  }, [refresh, notify]);
+
+  // Real-time Socket.IO sync whenever connected to live backend API
+  useEffect(() => {
+    if (mode !== "api") {
+      if (socket.connected) socket.disconnect();
+      return;
+    }
+
+    if (!socket.connected) socket.connect();
+    const userId = workspace?.primaryUser?._id;
+    if (userId) socket.emit("user:register", { userId });
+
+    const onWorkspaceUpdated = () => {
+      refresh();
+    };
+    const onPaymentReceived = (data) => {
+      notify(
+        `${data.fromName} paid you`,
+        `${data.currencySymbol || "₹"}${Number(data.amount).toFixed(2)} in "${data.groupName}"`,
+        "success"
+      );
+      refresh();
+    };
+
+    socket.on("workspace:updated", onWorkspaceUpdated);
+    socket.on("notification:paymentReceived", onPaymentReceived);
+
+    return () => {
+      socket.off("workspace:updated", onWorkspaceUpdated);
+      socket.off("notification:paymentReceived", onPaymentReceived);
+    };
+  }, [mode, workspace?.primaryUser?._id, refresh, notify]);
 
   const openAddExpense = useCallback((groupId = null, expense = null) => {
     setExpenseModal({ open: true, groupId, expense });
@@ -70,11 +117,29 @@ export function HisabifyProvider({ children }) {
     setSettleModal({ open: false, preset: null });
   }, []);
 
+  const retryConnection = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const detected = await detectBackendMode();
+      setMode(detected);
+      await refresh();
+    } catch (err) {
+      const msg = err?.message || "Failed to reconnect";
+      setError(msg);
+      setLoading(false);
+      notify("Connection failed", msg, "error");
+    }
+  }, [refresh, notify]);
+
   const value = {
     workspace,
     loading,
+    error,
     mode,
+    backendIssue,
     refresh,
+    retryConnection,
     toasts,
     notify,
     dismissToast,

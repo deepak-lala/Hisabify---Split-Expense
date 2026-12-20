@@ -1,102 +1,107 @@
-# Hisabify
+# Hisabify — Split Smart. Stay Sorted.
 
-**Split Smart. Stay Sorted.**
+Hisabify is a smart and simple expense-sharing application that helps friends, roommates, families, and travel groups manage shared expenses without confusion — with **no login or signup walls**.
 
-Hisabify is a smart and simple expense-sharing application that helps friends, roommates, families and travel groups manage shared expenses without confusion.
-
-> Designed & Developed by **Deepak Gupta**
+**Developed by Deepak Gupta**
 
 ---
 
-## Highlights
+## Features
 
-- **Instant Access (No Login or Signup):** Opens directly on the dashboard — start creating groups and splitting bills immediately.
-- **Modern Fintech SaaS UI:** Deep navy, violet, purple, and crisp white theme with responsive desktop sidebar, mobile drawer, and bottom tab navigation.
-- **4 Mathematically Accurate Split Modes:**
-  - **Equal** (integer paise/cent remainder distribution so shares sum strictly to the bill total)
-  - **Custom Exact Amounts** (with real-time validation)
-  - **Percentage Splits** (Largest Remainder Method rounding)
-  - **Shares / Ratios** (e.g., 2:1:1)
-- **Smart Debt Simplification:** Computes the minimum number of payments needed to settle everyone's balances.
-- **Rich Categories & Analytics:** Track `Food`, `Travel`, `Shopping`, `Rent`, `Groceries`, `Entertainment`, and `Others` with a 6-month spending bar chart and interactive category donut chart.
-- **Full Expense Management:** Create, edit, delete, search, filter by group/category/date range, sort, and export CSV reports.
-- **Clearly Labeled Demo Data:** First-time visitors can explore sample groups tagged with a `DEMO` badge and clear them in one click to start fresh.
-- **Dual-Mode Persistence:** Connects seamlessly to Express + MongoDB + Socket.IO when configured, and transparently falls back to persistent browser `localStorage` when deployed frontend-only.
+- **Direct Dashboard Access:** Opens straight into the dashboard without login or registration.
+- **Groups & Participants:** Create groups for trips, roommates, families, or clubs and add participants by name (no account required).
+- **4 Exact Split Modes:** Equal, Custom Exact, Percentage (Largest Remainder Method), and Shares/Ratios — computed in integer paise/cents so shares always sum strictly to the total bill.
+- **Smart Debt Simplification:** Automatically computes the minimum number of payments needed to settle everyone up.
+- **Full CRUD & Filtering:** Add, edit, delete expenses; record and undo settlements; search and filter by group, category, and date range; export CSV reports.
+- **Visual Insights:** 6-month spending bar chart, interactive category donut chart, and group settlement progress ring.
+- **Categories:** `Food`, `Travel`, `Shopping`, `Rent`, `Groceries`, `Entertainment`, and `Others`.
+- **Real-Time Sync:** Socket.IO live workspace updates and payment notifications when connected to the Node.js backend + MongoDB Atlas.
+- **Resilient Offline Mode:** When deployed frontend-only without `VITE_API_URL`, Hisabify runs in persistent browser storage (with an in-memory fallback if storage is restricted) and clearly shows a status banner if a configured backend is unreachable.
 
 ---
 
-## Project Structure
+## Tech Stack
+
+- **Frontend:** React 18, Vite 5, Tailwind CSS v4, Framer Motion, React Router 6, Axios, Socket.IO Client
+- **Backend:** Node.js (>=18), Express 4, MongoDB + Mongoose 8, Socket.IO 4, Zod, Nodemailer (optional SMTP)
+- **Hosting Architecture:**
+  - Frontend → **Vercel** (static Vite build)
+  - Backend + Socket.IO → **Render Web Service** (persistent Node.js server)
+  - Database → **MongoDB Atlas**
+
+---
+
+## Folder Structure
 
 ```text
 hisabify/
+├── render.yaml                  # Render Web Service deployment blueprint
+├── .gitignore
+├── README.md
 ├── backend/
-│   ├── config/db.js             # MongoDB connection
-│   ├── middleware/auth.js       # Auth-free primary workspace resolver
-│   ├── middleware/validation.js # Zod request validation
+│   ├── config/db.js             # MongoDB connection & DB health middleware
+│   ├── middleware/auth.js       # Auth-free workspace primary user resolver
+│   ├── middleware/validation.js # Zod request validation schemas
 │   ├── models/                  # User, Group, Expense, Settlement schemas
 │   ├── routes/                  # workspace, groups, expenses, allExpenses
-│   ├── utils/settleUp.js        # Integer-cent balance & simplification engine
-│   ├── utils/email.js           # Optional SMTP notification helper
-│   ├── tests/settleUp.test.js   # Unit tests for all split & settle math
+│   ├── utils/                   # settleUp.js, asyncHandler.js, email.js
+│   ├── tests/settleUp.test.js   # Unit tests for split & settlement math
 │   ├── .env.example
-│   └── server.js
+│   ├── package.json
+│   └── server.js                # Express + Socket.IO server & /api/health
 └── frontend/
-    ├── public/favicon.svg       # Hisabify SVG favicon
+    ├── public/favicon.svg
     ├── src/components/          # AppLayout, Logo, Icons, Charts, Modals
-    ├── src/context/             # HisabifyContext (global state & modals)
+    ├── src/context/             # HisabifyContext (state, errors, Socket.IO)
     ├── src/pages/               # Dashboard, Groups, GroupView, AllExpenses, Balances, Activity, About
-    ├── src/utils/               # calculations, dataService, currency, demoData
+    ├── src/utils/               # api.js, socket.js, dataService.js, calculations.js, currency.js
     ├── .env.example
-    └── vercel.json
+    ├── package.json
+    └── vercel.json              # SPA route rewrites for Vercel
 ```
 
 ---
 
-## Run Locally
+## Run Locally (Beginner-Friendly)
 
-### 1. Run Frontend (Works immediately with Local Storage mode)
-
+### 1. Start the Frontend Only (Quickest)
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
+Open `http://localhost:5173`. Hisabify works immediately in Local Storage mode.
 
-Open `http://localhost:5173`. Hisabify opens straight on the Dashboard.
+### 2. Run Full-Stack (Frontend + Backend + MongoDB)
 
-### 2. Run Backend + MongoDB (Optional for cloud/multi-device persistence)
-
+**Backend terminal:**
 ```bash
 cd backend
 npm install
-cp .env.example .env    # PowerShell: Copy-Item .env.example .env
+cp .env.example .env    # Windows PowerShell: Copy-Item .env.example .env
 ```
-
-Update `backend/.env`:
-
+Edit `backend/.env` and set your `MONGO_URI` (local MongoDB or MongoDB Atlas connection string):
 ```env
 PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/hisabify
 CLIENT_URL=http://localhost:5173
 ```
-
-Start the API server:
-
+Start the backend:
 ```bash
 npm run dev
 ```
+Verify health endpoint: open `http://localhost:5000/api/health`.
 
-And in `frontend/.env` (copy from `frontend/.env.example`):
-
-```env
-VITE_API_URL=http://localhost:5000/api
-VITE_SOCKET_URL=http://localhost:5000
+**Frontend terminal:**
+```bash
+cd frontend
+cp .env.example .env    # Windows PowerShell: Copy-Item .env.example .env
+npm install
+npm run dev
 ```
-
-Restart the frontend dev server — the top status badge switches from **Local Storage** to **Live Sync** automatically.
+When `VITE_API_URL=http://localhost:5000/api` is set and MongoDB is connected, the header status badge automatically switches to **Live Sync** with real-time Socket.IO updates.
 
 ### 3. Run Math Unit Tests
-
 ```bash
 cd backend
 npm test
@@ -104,30 +109,48 @@ npm test
 
 ---
 
-## Deploying on Vercel & Cloud Backend
+## Production Deployment Guide
 
-### Frontend on Vercel
-1. Push this project to GitHub.
-2. Go to **Vercel → New Project** and import the repository.
-3. Set **Root Directory** to `frontend`.
-4. Framework Preset is auto-detected as **Vite** (`npm run build` → `dist`).
-5. **(Optional)** If using a deployed backend, add Environment Variables:
-   - `VITE_API_URL` = `https://your-hisabify-api.onrender.com/api`
-   - `VITE_SOCKET_URL` = `https://your-hisabify-api.onrender.com`
-   *(If omitted, Hisabify automatically works in persistent browser mode on Vercel!)*
-6. Deploy — `vercel.json` handles SPA client-side routing automatically.
+> **Why separate hosts?** Socket.IO needs a persistent Node.js server process. Vercel Serverless Functions spin down between requests, so **Vercel hosts the frontend** and **Render hosts the backend + Socket.IO**.
 
-### Backend + Database Deployment (Optional for Live Multi-Device Sync)
-- **Database:** Create a free **MongoDB Atlas** cluster and copy the connection string into `MONGO_URI`.
-- **Backend API:** Deploy `backend/` to **Render**, **Railway**, or **Fly.io** (persistent Node process required for Socket.IO):
-  - Root directory: `backend`
-  - Build command: `npm install`
-  - Start command: `npm start`
-  - Env vars: `MONGO_URI`, `CLIENT_URL` (your Vercel URL), `PORT`
+### Step 1: Set Up MongoDB Atlas (Database)
+1. Sign up at [mongodb.com/atlas](https://www.mongodb.com/atlas) and create a free **M0 Cluster**.
+2. Go to **Database Access** → add a database user (save the username & password).
+3. Go to **Network Access** → Add IP Address → allow `0.0.0.0/0` (for Render dynamic IPs).
+4. Click **Connect → Drivers** and copy your connection string (`mongodb+srv://...`).
+
+### Step 2: Deploy Backend on Render
+1. Push your updated code to GitHub.
+2. In Render, click **New → Web Service** and connect your GitHub repository (or use the included `render.yaml` blueprint).
+3. Configure:
+   - **Root Directory:** `backend`
+   - **Build Command:** `npm install`
+   - **Start Command:** `npm start`
+   - **Health Check Path:** `/api/health`
+4. Add Environment Variables on Render:
+   - `NODE_ENV` = `production`
+   - `MONGO_URI` = your MongoDB Atlas connection string
+   - `CLIENT_URL` = your Vercel frontend URL (e.g. `https://hisabify.vercel.app`) — no trailing slash
+   - `ALLOW_VERCEL_PREVIEWS` = `true` (optional, allows Vercel preview deployments)
+   - Leave `SMTP_*` empty unless you want email notifications.
+5. Deploy and copy your Render URL (e.g. `https://hisabify-api.onrender.com`). Test `https://hisabify-api.onrender.com/api/health` to confirm `"db": "connected"`.
+
+### Step 3: Deploy Frontend on Vercel
+1. In Vercel, open your project (or **Add New → Project**) and import the same GitHub repository.
+2. Configure:
+   - **Root Directory:** `frontend`
+   - **Framework Preset:** `Vite`
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+3. Add Environment Variables on Vercel:
+   - `VITE_API_URL` = `https://your-render-url.onrender.com/api`
+   - `VITE_SOCKET_URL` = `https://your-render-url.onrender.com` *(optional — auto-derived from `VITE_API_URL` if omitted)*
+4. Redeploy Vercel!
+5. Finally, double-check that Render's `CLIENT_URL` matches your exact Vercel URL (`https://your-app.vercel.app`), and redeploy Render if you updated it.
 
 ---
 
-## License & Credit
+## Credits
 
-Designed & Developed by **Deepak Gupta**  
-Hisabify — *Split Smart. Stay Sorted.*
+**Hisabify** — *Split Smart. Stay Sorted.*  
+Developed by **Deepak Gupta**

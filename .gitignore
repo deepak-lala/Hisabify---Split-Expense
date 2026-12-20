@@ -1,8 +1,19 @@
+# Dependencies
 node_modules/
+
+# Environment variables & secrets
 .env
 .env.*
 !.env.example
+
+# Build & test outputs
 dist/
 build/
 .vite/
 coverage/
+
+# Archives & local OS/editor files
+*.zip
+.DS_Store
+Thumbs.db
+*.log

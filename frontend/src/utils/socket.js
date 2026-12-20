@@ -1,9 +1,13 @@
 import { io } from "socket.io-client";
+import { CONFIGURED_SOCKET_URL } from "./api";
 
-const socketUrl = import.meta.env.VITE_SOCKET_URL || "";
-
-const socket = socketUrl
-  ? io(socketUrl, { autoConnect: false, reconnectionAttempts: 2 })
+const socket = CONFIGURED_SOCKET_URL
+  ? io(CONFIGURED_SOCKET_URL, {
+      autoConnect: false,
+      transports: ["websocket", "polling"],
+      reconnectionAttempts: 5,
+      reconnectionDelay: 1500,
+    })
   : {
       connected: false,
       connect() {},
